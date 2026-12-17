@@ -126,3 +126,198 @@ body {
     font-size: 13px;
     pointer-events: none;
 }
+
+/* ========================================
+   MENU AND TUTORIAL
+   ======================================== */
+
+.hidden {
+    display: none !important;
+}
+
+#menu {
+    position: absolute;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 228, 181, 0.25);
+    backdrop-filter: blur(8px);
+    color: #493a29;
+}
+
+.menu-content {
+    width: min(680px, 90vw);
+    text-align: center;
+    padding: 24px;
+}
+
+.menu-content h1 {
+    font-size: clamp(28px, 4.5vw, 58px);
+    line-height: 1.15;
+    letter-spacing: -2px;
+}
+
+.menu-content p {
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.eyebrow {
+    font-size: 11px !important;
+    letter-spacing: 4px;
+    opacity: 0.65;
+}
+
+.menu-buttons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-top: 32px;
+}
+
+button {
+    font: inherit;
+    font-size: 17px;
+    padding: 13px 24px;
+    width: 220px;
+    border: 1px solid #896542;
+    border-radius: 4px;
+    background: transparent;
+    color: #493a29;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+button:hover {
+    background: #493a29;
+    color: #ffe4b5;
+    transform: translateY(-2px);
+}
+
+#startButton {
+    background: #493a29;
+    color: #ffe4b5;
+}
+
+.menu-content label {
+    display: block;
+    margin: 24px 0;
+    font-size: 16px;
+}
+
+/* Intro title */
+
+#intro {
+    top: 8%;
+    opacity: 1;
+    transition: opacity 1.2s ease;
+}
+
+#intro.fade-out {
+    opacity: 0;
+}
+
+/* Tutorial */
+
+#tutorial {
+    position: absolute;
+    top: 27%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(600px, 90vw);
+    text-align: center;
+    color: #493a29;
+    pointer-events: none;
+    z-index: 15;
+    opacity: 1;
+    transition: opacity 0.25s ease;
+}
+
+#tutorial.fade-out {
+    opacity: 0;
+}
+
+#tutorialKeys {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    padding: 5px 9px;
+    font-family: inherit;
+    font-weight: bold;
+    border: 1px solid #896542;
+    border-bottom: 4px solid #896542;
+    border-radius: 6px;
+    background: #fff0d4;
+    color: #493a29;
+}
+
+#tutorialKeys kbd {
+    min-width: 64px;
+    height: 60px;
+    font-size: 28px;
+    padding: 8px 20px;
+    transition: all 0.15s;
+}
+
+#tutorialKeys kbd.completed {
+    background: #493a29;
+    color: #fff0d4;
+    border-color: #30251a;
+    transform: translateY(3px);
+}
+
+#tutorialTitle {
+    font-size: 26px;
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+}
+
+#tutorialDescription {
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+#tutorialProgress {
+    margin-top: 16px;
+    font-size: 12px;
+    letter-spacing: 3px;
+    opacity: 0.65;
+}
+
+/* Persistent controls */
+
+#controls {
+    bottom: 5%;
+    font-size: clamp(11px, 1.4vw, 17px);
+    line-height: 2.5;
+    padding: 0 12px;
+}
+
+#controls kbd {
+    margin-left: 12px;
+    font-size: 12px;
+}
+
+/* Grabbing feedback */
+
+#tumbleweed {
+    transition: box-shadow 0.15s;
+}
+
+#tumbleweed.targeted {
+    box-shadow: 0 0 0 5px rgba(255, 245, 210, 0.6);
+}
+
+#tumbleweed.grabbed {
+    box-shadow: 0 0 0 5px rgba(73, 58, 41, 0.35);
+}

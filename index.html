@@ -8,28 +8,75 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
     <div id="world">
-
         <div id="sun"></div>
         <div id="mountains"></div>
         <div id="ground"></div>
 
-        <div id="intro">
-            <h1>Why games break when you travel too far</h1>
-            <p>How far can you go before things start breaking?</p>
-        </div>
-
         <div id="player"></div>
         <div id="tumbleweed"></div>
-
         <div id="hud"></div>
 
-        <div id="controls">
-            A / D — Move | SPACE — Jump
-            | LMB — Grab | R — Reset
+        <div id="intro" class="hidden">
+            <h1>Every world has its limits.</h1>
+            <p>Let's find out where they are.</p>
         </div>
 
+        <div id="tutorial" class="hidden">
+            <div id="tutorialKeys"></div>
+            <h2 id="tutorialTitle"></h2>
+            <p id="tutorialDescription"></p>
+            <div id="tutorialProgress"></div>
+        </div>
+
+        <div id="controls" class="hidden">
+            <kbd>A</kbd> <kbd>D</kbd> Move
+            <kbd>SPACE</kbd> Jump
+            <kbd>E</kbd> Grab
+            <kbd>R</kbd> Reset
+            <kbd>ESC</kbd> Menu
+        </div>
+
+        <div id="menu">
+            <div class="menu-content" id="mainPanel">
+                <p class="eyebrow">AN INTERACTIVE EXPLORATION</p>
+                <h1>Why games break<br>when you travel too far.</h1>
+                <p>How far can you go before reality breaks?</p>
+
+                <div class="menu-buttons">
+                    <button id="startButton">Start</button>
+                    <button id="optionsButton">Options</button>
+                    <button id="aboutButton">About</button>
+                </div>
+            </div>
+
+            <div class="menu-content hidden" id="optionsPanel">
+                <h1>Options</h1>
+
+                <label>
+                    <input type="checkbox" id="showHud" checked>
+                    Show physics information
+                </label>
+
+                <label>
+                    <input type="checkbox" id="showControls" checked>
+                    Show controls
+                </label>
+
+                <button class="backButton">Back</button>
+            </div>
+
+            <div class="menu-content hidden" id="aboutPanel">
+                <h1>About</h1>
+                <p>
+                    A small interactive experiment about
+                    digital worlds, physics simulations,
+                    and the limitations of numbers.
+                </p>
+                <p>Explore. Experiment. Break things.</p>
+                <button class="backButton">Back</button>
+            </div>
+        </div>
     </div>
 
     <script src="script.js"></script>
