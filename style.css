@@ -1,4 +1,8 @@
 
+/* ========================================
+   GLOBAL
+   ======================================== */
+
 * {
     box-sizing: border-box;
 }
@@ -9,6 +13,15 @@ body {
     user-select: none;
     font-family: monospace;
 }
+
+.hidden {
+    display: none !important;
+}
+
+
+/* ========================================
+   DESERT
+   ======================================== */
 
 #world {
     position: relative;
@@ -63,20 +76,10 @@ body {
     border-top: 3px solid #a87946;
 }
 
-#intro {
-    position: absolute;
-    top: 5%;
-    width: 100%;
-    padding: 0 20px;
-    text-align: center;
-    color: #493a29;
-    pointer-events: none;
-    z-index: 10;
-}
 
-#intro h1 {
-    font-size: clamp(18px, 3vw, 36px);
-}
+/* ========================================
+   PLAYER AND PROP
+   ======================================== */
 
 #player {
     position: absolute;
@@ -84,67 +87,123 @@ body {
     height: 50px;
     background: #384650;
     bottom: 20%;
-    left: 25%;
+    left: 100px;
     z-index: 5;
 }
 
 #tumbleweed {
     position: absolute;
-    width: 35px;
-    height: 35px;
-    border: 3px solid #856039;
-    border-radius: 50%;
+    width: 48px;
+    height: 48px;
     bottom: 20%;
     left: 60%;
+
+    border: 3px dashed #856039;
+    border-radius: 46%;
+
+    background-color: #a8794640;
+    background-image: url("tumbleweed.svg");
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+
     cursor: grab;
-    touch-action: none;
     z-index: 6;
+
+    transition: box-shadow 0.15s;
+}
+
+#tumbleweed.targeted {
+    box-shadow:
+        0 0 0 5px rgba(255, 245, 210, 0.6);
 }
 
 #tumbleweed.grabbed {
     cursor: grabbing;
+
+    box-shadow:
+        0 0 0 5px rgba(73, 58, 41, 0.35);
 }
 
-#hud {
-    position: absolute;
-    top: 20px;
-    left: 20px;
-    color: #493a29;
-    font-size: 12px;
-    line-height: 1.6;
-    white-space: pre-line;
-    pointer-events: none;
-    z-index: 20;
-}
-
-#controls {
-    position: absolute;
-    bottom: 5%;
-    width: 100%;
-    text-align: center;
-    color: #493a29;
-    font-size: 13px;
-    pointer-events: none;
-}
 
 /* ========================================
-   MENU AND TUTORIAL
+   SHARED ANIMATED TITLE
    ======================================== */
 
-.hidden {
-    display: none !important;
+#intro {
+    position: absolute;
+    top: 7%;
+    left: 50%;
+    width: 90%;
+    padding: 0 20px;
+
+    transform: translate(-50%, 0);
+
+    text-align: center;
+    color: #493a29;
+    pointer-events: none;
+
+    z-index: 110;
+    opacity: 1;
+
+    transition:
+        top 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 1.2s ease;
 }
+
+#intro h1 {
+    margin: 0;
+
+    font-size: clamp(20px, 2.8vw, 36px);
+    line-height: 1.2;
+
+    text-wrap: balance;
+
+    transition: font-size 0.85s ease;
+}
+
+#intro.menu-title {
+    top: 40%;
+    transform: translate(-50%, -50%);
+    max-width: 1100px;
+}
+
+#intro.menu-title h1 {
+    font-size: clamp(28px, 4.5vw, 58px);
+    letter-spacing: -2px;
+}
+
+#intro.fade-out {
+    opacity: 0;
+}
+
+
+/* ========================================
+   MAIN MENU
+   ======================================== */
 
 #menu {
     position: absolute;
     inset: 0;
     z-index: 100;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     background: rgba(255, 228, 181, 0.25);
     backdrop-filter: blur(8px);
+
     color: #493a29;
+    opacity: 1;
+
+    transition: opacity 0.6s ease;
+}
+
+#menu.menu-closing {
+    opacity: 0;
+    pointer-events: none;
 }
 
 .menu-content {
@@ -164,6 +223,14 @@ body {
     line-height: 1.7;
 }
 
+.menu-header {
+    position: absolute;
+    top: 5%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+}
+
 .eyebrow {
     font-size: 11px !important;
     letter-spacing: 4px;
@@ -175,20 +242,34 @@ body {
     flex-direction: column;
     align-items: center;
     gap: 10px;
-    margin-top: 32px;
+}
+
+#mainPanel .menu-buttons {
+    position: absolute;
+    top: 62%;
+    left: 50%;
+    transform: translateX(-50%);
 }
 
 button {
     font: inherit;
     font-size: 17px;
+
     padding: 13px 24px;
     width: 220px;
+
     border: 1px solid #896542;
     border-radius: 4px;
+
     background: transparent;
     color: #493a29;
+
     cursor: pointer;
-    transition: background 0.2s, transform 0.2s;
+
+    transition:
+        background 0.2s,
+        color 0.2s,
+        transform 0.2s;
 }
 
 button:hover {
@@ -208,30 +289,29 @@ button:hover {
     font-size: 16px;
 }
 
-/* Intro title */
-
-#intro {
-    top: 8%;
-    opacity: 1;
-    transition: opacity 1.2s ease;
+input[type="checkbox"] {
+    accent-color: #493a29;
 }
 
-#intro.fade-out {
-    opacity: 0;
-}
 
-/* Tutorial */
+/* ========================================
+   TUTORIAL
+   ======================================== */
 
 #tutorial {
     position: absolute;
     top: 27%;
     left: 50%;
+
     transform: translateX(-50%);
     width: min(600px, 90vw);
+
     text-align: center;
     color: #493a29;
+
     pointer-events: none;
     z-index: 15;
+
     opacity: 1;
     transition: opacity 0.25s ease;
 }
@@ -250,13 +330,17 @@ kbd {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+
     min-width: 28px;
     padding: 5px 9px;
+
     font-family: inherit;
     font-weight: bold;
+
     border: 1px solid #896542;
     border-bottom: 4px solid #896542;
     border-radius: 6px;
+
     background: #fff0d4;
     color: #493a29;
 }
@@ -266,6 +350,7 @@ kbd {
     height: 60px;
     font-size: 28px;
     padding: 8px 20px;
+
     transition: all 0.15s;
 }
 
@@ -294,13 +379,38 @@ kbd {
     opacity: 0.65;
 }
 
-/* Persistent controls */
+
+/* ========================================
+   HUD AND CONTROLS
+   ======================================== */
+
+#hud {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+
+    color: #493a29;
+    font-size: 12px;
+    line-height: 1.6;
+
+    white-space: pre-line;
+    pointer-events: none;
+    z-index: 20;
+}
 
 #controls {
+    position: absolute;
     bottom: 5%;
+    width: 100%;
+
+    padding: 0 12px;
+    text-align: center;
+
+    color: #493a29;
     font-size: clamp(11px, 1.4vw, 17px);
     line-height: 2.5;
-    padding: 0 12px;
+
+    pointer-events: none;
 }
 
 #controls kbd {
@@ -308,16 +418,17 @@ kbd {
     font-size: 12px;
 }
 
-/* Grabbing feedback */
 
-#tumbleweed {
-    transition: box-shadow 0.15s;
-}
+/* ========================================
+   REDUCED MOTION
+   ======================================== */
 
-#tumbleweed.targeted {
-    box-shadow: 0 0 0 5px rgba(255, 245, 210, 0.6);
-}
-
-#tumbleweed.grabbed {
-    box-shadow: 0 0 0 5px rgba(73, 58, 41, 0.35);
+@media (prefers-reduced-motion: reduce) {
+    #intro,
+    #intro h1,
+    #menu,
+    #tutorial,
+    button {
+        transition-duration: 0.01s;
+    }
 }

@@ -36,11 +36,14 @@ const friction = 8;
 
 let playing = false;
 let started = false;
+let menuTimer = null;
 
 let x = 100;
 let y = 0;
 let velocityY = 0;
+
 let grounded = true;
+let standingOnProp = false;
 
 let propX = world.clientWidth * 0.6;
 let propY = 0;
@@ -48,6 +51,7 @@ let propVX = 0;
 let propVY = 0;
 
 let grabbed = false;
+
 let mouseX = 0;
 let mouseY = 0;
 
@@ -55,14 +59,13 @@ let grabStartX = 0;
 let grabStartY = 0;
 
 const keys = {};
+
 let jumpRequested = false;
 
 
 // ========================================
 // TUTORIAL STATE
 // ========================================
-
-// Each action is remembered independently.
 
 const learned = {
     left: false,
@@ -95,7 +98,9 @@ const lessons = [
         keys: ["MOUSE"],
         actions: ["mouse"],
         title: "MOVE THE OBJECT",
-        description: "Move your cursor while holding the object. Press E again to release it."
+        description:
+            "Move your cursor to move the tumbleweed. " +
+            "Press E again to release it."
     }
 ];
 
@@ -104,8 +109,8 @@ let transitioning = false;
 let tutorialFinished = false;
 let earlyAction = false;
 
-let tutorialTimer = null;
-let finishTimer = null;
+let tutorialTimer = 0;
+let finishTimer = 0;
 
 
 // ========================================
@@ -122,7 +127,6 @@ function learn(action) {
         lesson => lesson.actions.includes(action)
     );
 
-    // An action was performed before its lesson.
     if (actionLesson > lessonIndex) {
         earlyAction = true;
     }
@@ -153,44 +157,39 @@ function showLesson() {
     tutorial.classList.remove("hidden", "fade-out");
 }
 
-function updateTutorial() {
+function updateTutorial(dt) {
 
-    if (tutorialFinished || transitioning) return;
+    // The completion message fades after three seconds.
+    // Using dt means the timer pauses with the game.
 
-    const lesson = lessons[lessonIndex];
+    if (tutorialFinished) {
 
-    // Visually mark completed keys.
+        if (finishTimer > 0) {
 
-    document.querySelectorAll("#tutorialKeys kbd")
-        .forEach(element => {
+            finishTimer -= dt;
 
-            element.classList.toggle(
-                "completed",
-                learned[element.dataset.action]
-            );
-        });
+            if (finishTimer <= 0) {
+                tutorial.classList.add("fade-out");
+                intro.classList.add("fade-out");
+            }
+        }
 
-    // Check whether every required action is complete.
+        return;
+    }
 
-    const complete = lesson.actions.every(
-        action => learned[action]
-    );
+    if (transitioning) {
 
-    if (!complete) return;
+        tutorialTimer -= dt;
 
-    transitioning = true;
+        if (tutorialTimer <= 0.25) {
+            tutorial.classList.add("fade-out");
+        }
 
-    // Keep the completed lesson visible briefly.
-
-    tutorialTimer = setTimeout(() => {
-
-        tutorial.classList.add("fade-out");
-
-        tutorialTimer = setTimeout(() => {
+        if (tutorialTimer <= 0) {
 
             lessonIndex++;
 
-            // Skip lessons the player already completed.
+            // Skip lessons already completed.
 
             while (
                 lessonIndex < lessons.length &&
@@ -208,10 +207,30 @@ function updateTutorial() {
             } else {
                 showLesson();
             }
+        }
 
-        }, 250);
+        return;
+    }
 
-    }, 350);
+    const lesson = lessons[lessonIndex];
+
+    document.querySelectorAll("#tutorialKeys kbd")
+        .forEach(element => {
+
+            element.classList.toggle(
+                "completed",
+                learned[element.dataset.action]
+            );
+        });
+
+    const complete = lesson.actions.every(
+        action => learned[action]
+    );
+
+    if (complete) {
+        transitioning = true;
+        tutorialTimer = 0.6;
+    }
 }
 
 function finishTutorial() {
@@ -232,18 +251,10 @@ function finishTutorial() {
 
     tutorial.classList.remove("fade-out");
 
-    finishTimer = setTimeout(() => {
-
-        tutorial.classList.add("fade-out");
-        intro.classList.add("fade-out");
-
-    }, 3000);
+    finishTimer = 3;
 }
 
 function restartTutorial() {
-
-    clearTimeout(tutorialTimer);
-    clearTimeout(finishTimer);
 
     for (const action in learned) {
         learned[action] = false;
@@ -253,6 +264,9 @@ function restartTutorial() {
     transitioning = false;
     tutorialFinished = false;
     earlyAction = false;
+
+    tutorialTimer = 0;
+    finishTimer = 0;
 
     intro.classList.remove("hidden", "fade-out");
 
@@ -269,8 +283,19 @@ function showPanel(panel) {
     ["mainPanel", "optionsPanel", "aboutPanel"]
         .forEach(id => {
 
-            $(id).classList.toggle("hidden", id !== panel);
+            $(id).classList.toggle(
+                "hidden",
+                id !== panel
+            );
         });
+
+    intro.classList.toggle(
+        "hidden",
+        panel !== "mainPanel"
+    );
+
+    intro.classList.add("menu-title");
+    intro.classList.remove("fade-out");
 }
 
 function clearInput() {
@@ -284,16 +309,40 @@ function clearInput() {
 
 function startGame() {
 
+    if (playing) return;
+
     playing = true;
 
-    menu.classList.add("hidden");
+    clearTimeout(menuTimer);
+
+    menu.classList.add("menu-closing");
+
+    intro.classList.remove("menu-title", "hidden");
+
+    // Remove focus from menu buttons so that Space
+    // does not accidentally activate them.
+
+    document.activeElement?.blur();
 
     if (!started) {
 
         started = true;
+
         reset();
         restartTutorial();
     }
+
+    tutorial.classList.remove("hidden");
+
+    if (tutorialFinished && finishTimer <= 0) {
+
+        intro.classList.add("fade-out");
+        tutorial.classList.add("fade-out");
+    }
+
+    menuTimer = setTimeout(() => {
+        menu.classList.add("hidden");
+    }, 600);
 
     applyOptions();
 }
@@ -302,15 +351,24 @@ function openMenu() {
 
     playing = false;
 
+    clearTimeout(menuTimer);
+
     clearInput();
     releaseProp();
 
-    menu.classList.remove("hidden");
+    tutorial.classList.add("hidden");
+
+    menu.classList.remove(
+        "hidden",
+        "menu-closing"
+    );
 
     $("startButton").textContent =
         started ? "Resume" : "Start";
 
     showPanel("mainPanel");
+
+    applyOptions();
 }
 
 function applyOptions() {
@@ -326,7 +384,10 @@ function applyOptions() {
     );
 }
 
-$("startButton").addEventListener("click", startGame);
+$("startButton").addEventListener(
+    "click",
+    startGame
+);
 
 $("optionsButton").addEventListener("click", () => {
     showPanel("optionsPanel");
@@ -344,8 +405,15 @@ document.querySelectorAll(".backButton")
         });
     });
 
-$("showHud").addEventListener("change", applyOptions);
-$("showControls").addEventListener("change", applyOptions);
+$("showHud").addEventListener(
+    "change",
+    applyOptions
+);
+
+$("showControls").addEventListener(
+    "change",
+    applyOptions
+);
 
 
 // ========================================
@@ -358,7 +426,6 @@ document.addEventListener("keydown", event => {
 
         if (playing) {
             openMenu();
-            applyOptions();
         } else if (started) {
             startGame();
         }
@@ -373,8 +440,6 @@ document.addEventListener("keydown", event => {
     }
 
     keys[event.code] = true;
-
-    // Prevent repeated toggle actions when holding a key.
 
     if (event.repeat) return;
 
@@ -403,7 +468,7 @@ window.addEventListener("blur", () => {
 
 
 // ========================================
-// MOUSE AND GRABBING
+// MOUSE INPUT
 // ========================================
 
 document.addEventListener("mousemove", event => {
@@ -419,8 +484,11 @@ document.addEventListener("mousemove", event => {
 
 function isTargeted() {
 
-    const centerX = propX + tumbleweed.offsetWidth / 2;
-    const centerY = propY + tumbleweed.offsetHeight / 2;
+    const centerX =
+        propX + tumbleweed.offsetWidth / 2;
+
+    const centerY =
+        propY + tumbleweed.offsetHeight / 2;
 
     const distance = Math.hypot(
         mouseX - centerX,
@@ -475,7 +543,10 @@ function updatePlayer(dt) {
 
     x = Math.max(
         0,
-        Math.min(x, world.clientWidth - player.offsetWidth)
+        Math.min(
+            x,
+            world.clientWidth - player.offsetWidth
+        )
     );
 
     if (x < previousX) learn("left");
@@ -484,20 +555,27 @@ function updatePlayer(dt) {
     if (jumpRequested && grounded) {
 
         velocityY = jumpForce;
+
         grounded = false;
+        standingOnProp = false;
 
         learn("jump");
     }
 
     jumpRequested = false;
 
+    grounded = false;
+
     velocityY -= gravity * dt;
     y += velocityY * dt;
+
+    // Ground collision.
 
     if (y <= 0) {
 
         y = 0;
         velocityY = 0;
+
         grounded = true;
     }
 }
@@ -517,8 +595,15 @@ function updateProp(dt) {
         const targetY =
             mouseY - tumbleweed.offsetHeight / 2;
 
-        propVX += (targetX - propX) * stiffness * dt;
-        propVY += (targetY - propY) * stiffness * dt;
+        // Spring acceleration.
+
+        propVX +=
+            (targetX - propX) * stiffness * dt;
+
+        propVY +=
+            (targetY - propY) * stiffness * dt;
+
+        // Exponential damping.
 
         propVX *= Math.exp(-damping * dt);
         propVY *= Math.exp(-damping * dt);
@@ -533,21 +618,28 @@ function updateProp(dt) {
         }
     }
 
+    // Gravity and position integration.
+
     propVY -= gravity * dt;
 
     propX += propVX * dt;
     propY += propVY * dt;
 
+    // Ground collision.
+
     if (propY < 0) {
 
         propY = 0;
         propVY *= -bounce;
+
         propVX *= Math.exp(-friction * dt);
 
         if (Math.abs(propVY) < 30) {
             propVY = 0;
         }
     }
+
+    // Horizontal boundaries.
 
     const maxX =
         world.clientWidth - tumbleweed.offsetWidth;
@@ -564,8 +656,11 @@ function updateProp(dt) {
         propVX = -Math.abs(propVX) * bounce;
     }
 
+    // Ceiling collision.
+
     const maxY =
-        world.clientHeight * 0.8 - tumbleweed.offsetHeight;
+        world.clientHeight * 0.8
+        - tumbleweed.offsetHeight;
 
     if (propY > maxY) {
 
@@ -576,29 +671,106 @@ function updateProp(dt) {
 
 
 // ========================================
+// PLAYER-PROP COLLISION
+// ========================================
+
+function resolvePropCollision(
+    previousY,
+    oldPropX,
+    oldPropY
+) {
+
+    const playerWidth = player.offsetWidth;
+    const propWidth = tumbleweed.offsetWidth;
+    const propHeight = tumbleweed.offsetHeight;
+
+    const propTop = propY + propHeight;
+    const oldPropTop = oldPropY + propHeight;
+
+    // Carry the player with the moving platform.
+
+    if (standingOnProp) {
+        x += propX - oldPropX;
+    }
+
+    // Horizontal intersection.
+
+    const overlapping =
+        x + playerWidth > propX &&
+        x < propX + propWidth;
+
+    // Detect whether the player's feet crossed
+    // the upper surface of the moving prop.
+
+    const crossedTop =
+        previousY >= oldPropTop - 2 &&
+        y <= propTop;
+
+    const landed =
+        overlapping &&
+        velocityY <= 0 &&
+        crossedTop;
+
+    const stillStanding =
+        standingOnProp && overlapping;
+
+    if (landed || stillStanding) {
+
+        // Snap the player's feet to the surface.
+
+        y = propTop;
+        velocityY = 0;
+
+        grounded = true;
+        standingOnProp = true;
+
+    } else {
+
+        standingOnProp = false;
+    }
+
+    x = Math.max(
+        0,
+        Math.min(
+            x,
+            world.clientWidth - playerWidth
+        )
+    );
+}
+
+
+// ========================================
 // RENDERING
 // ========================================
 
 function render() {
 
     player.style.left = x + "px";
-    player.style.bottom = `calc(20% + ${y}px)`;
+
+    player.style.bottom =
+        `calc(20% + ${y}px)`;
 
     tumbleweed.style.left = propX + "px";
-    tumbleweed.style.bottom = `calc(20% + ${propY}px)`;
+
+    tumbleweed.style.bottom =
+        `calc(20% + ${propY}px)`;
 
     tumbleweed.classList.toggle(
         "targeted",
         playing && !grabbed && isTargeted()
     );
 
-    const propSpeed = Math.hypot(propVX, propVY);
+    const propSpeed = Math.hypot(
+        propVX,
+        propVY
+    );
 
     hud.textContent =
         `PLAYER X: ${x.toFixed(2)}\n` +
         `PLAYER Y: ${y.toFixed(2)}\n` +
         `PROP SPEED: ${propSpeed.toFixed(1)} px/s\n` +
-        `GRABBED: ${grabbed}`;
+        `GRABBED: ${grabbed}\n` +
+        `ON PROP: ${standingOnProp}`;
 }
 
 
@@ -611,13 +783,17 @@ function reset() {
     x = 100;
     y = 0;
     velocityY = 0;
+
     grounded = true;
+    standingOnProp = false;
 
     propX = world.clientWidth * 0.6;
     propY = 0;
+
     propVX = 0;
     propVY = 0;
 
+    clearInput();
     releaseProp();
 }
 
@@ -639,9 +815,26 @@ function update(time) {
 
     if (playing) {
 
+        // Store the previous simulation state.
+
+        const previousY = y;
+        const oldPropX = propX;
+        const oldPropY = propY;
+
+        // Integrate physics.
+
         updatePlayer(dt);
         updateProp(dt);
-        updateTutorial();
+
+        // Resolve collisions after both objects move.
+
+        resolvePropCollision(
+            previousY,
+            oldPropX,
+            oldPropY
+        );
+
+        updateTutorial(dt);
     }
 
     render();
@@ -650,4 +843,5 @@ function update(time) {
 }
 
 applyOptions();
+
 requestAnimationFrame(update);
