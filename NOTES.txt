@@ -39,3 +39,8 @@ returned home and restarted. No uncaught JS exceptions in that run. This does
 not establish frame rate on your MacBook or test every screen size. The final
 small UI and grid changes were syntax checked. Test on your hardware before
 committing. No remote repository changes made.
+
+Scale update: fictional time compression remains; background stars drift slowly, and each foreground object has its own reference scale. NASA references: https://science.nasa.gov/solar-system/solar-system-facts/ ; https://science.nasa.gov/sun/facts/ ; https://science.nasa.gov/learn/basics-of-space-flight/chapter1-1/ ; https://science.nasa.gov/universe/galaxies/ .
+Evidence: add your own media into a media/ directory, then edit the examples array in evidence.js. Set media to e.g. media/plane-crazy.mp4 and type to video or image. Fill observed, result, cause; only mark causes confirmed when supported. No footage is supplied.
+
+Scale update testing: Chromium keyboard/mouse playthrough triggered both launches, sampled every new flyby by advancing the cinematic clock, completed the precision repair, opened the evidence section from the ending, returned, and restarted. No uncaught JavaScript errors. Full real-time playback was not verified in this revision.
