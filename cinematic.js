@@ -1,7 +1,7 @@
 // Montage intentionally compresses distance/time; labels are not derived from game units.
 let flight=null;const seq1=10.2,seq2=29.5;
 function beginFlight(kind){clearInput();flight={kind,t:0,dir:Math.sign(state.vx)||1};scene='flight';setDark(true);el('game').hidden=true;el('cinema').hidden=false;el('caption').textContent='';el('shotName').textContent='';el('scaleNote').textContent='';el('montageNote').hidden=kind!==2;}
-function finishFlight(){if(!flight)return;const kind=flight.kind;flight=null;el('cinema').hidden=true;if(kind===1){scene='orbit';resetPhysics(true);previous={...state};stage=7;setStory();el('game').hidden=false;}else{scene='lab';el('game').hidden=true;openLab();}}
+function finishFlight(){if(!flight)return;const kind=flight.kind;flight=null;el('cinema').hidden=true;if(kind===1){scene='orbit';resetPhysics(true);previous={...state};stage=7;setStory();el('game').hidden=false;showCheckpoint('orbit');}else{scene='lab';el('game').hidden=true;openLab();}}
 function shot(name,caption){if(el('shotName').textContent!==name)el('shotName').textContent=name;if(el('caption').textContent!==caption)el('caption').textContent=caption;}
 function typeText(text,t,speed=25){return text.slice(0,Math.floor(Math.max(0,t)*speed));}
 function fade(a){ctx.save();ctx.globalAlpha=clamp(a,0,1);rect(0,0,W,H,'#080d17');ctx.restore();}

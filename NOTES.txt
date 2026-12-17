@@ -44,3 +44,17 @@ Scale update: fictional time compression remains; background stars drift slowly,
 Evidence: add your own media into a media/ directory, then edit the examples array in evidence.js. Set media to e.g. media/plane-crazy.mp4 and type to video or image. Fill observed, result, cause; only mark causes confirmed when supported. No footage is supplied.
 
 Scale update testing: Chromium keyboard/mouse playthrough triggered both launches, sampled every new flyby by advancing the cinematic clock, completed the precision repair, opened the evidence section from the ending, returned, and restarted. No uncaught JavaScript errors. Full real-time playback was not verified in this revision.
+
+Playable learning update: two short checkpoints after prop riding and the
+first flight; a hypothesis question on arrival; a movement-loss challenge;
+a near/far comparison; four nearest-representable-coordinate puzzles at
+2^26 (eight-unit spacing on the positive side); a local-origin docking task;
+and a final application question. Free experimentation retains all three
+storage modes. The docking ruler magnifies local movement; it is not a new
+physical distance or a full floating-origin engine. No new image/audio assets.
+Testing: Chromium 1280x800 with real button events; seeded existing ride gate
+and advanced both cinematic clocks to test new progression, not a full fresh
+physics playthrough. Tested incorrect answers, all four rounding rounds,
+near/far movement, local docking, final quiz, evidence, return and restart.
+No uncaught JS exceptions in this run. Playtime is not measured. Test on your
+own hardware, customize the presentation and review the code before shipping.
